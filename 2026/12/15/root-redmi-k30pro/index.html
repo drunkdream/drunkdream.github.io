@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.2">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon.ico">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/purple/pace-theme-minimal.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous" defer></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"www.drunkdream.com","root":"/","images":"/images","scheme":"Pisces","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"rights","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"xcode","dark":"github-dark-dimmed"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"mac"},"fold":{"enable":true,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="0x00 背景Root Android 设备这件事，这些年经历了几个阶段。 最早是「KingRoot」这类工具的天下，装上应用点击一下，弹出「Root 成功」。那时候 Android 版本低，厂商对权限管理也没什么意识，一个 setuid 的 su 放在 &#x2F;system&#x2F;xbin 里就能解决大部分问题。后来系统安全模型逐渐收紧，这套玩法失效了，主流方案转成了解锁 Bootloader + 刷 Ma">
+<meta property="og:type" content="article">
+<meta property="og:title" content="记录一次艰难的root红米k30pro过程">
+<meta property="og:url" content="https://www.drunkdream.com/2026/12/15/root-redmi-k30pro/index.html">
+<meta property="og:site_name" content="醉梦轩">
+<meta property="og:description" content="0x00 背景Root Android 设备这件事，这些年经历了几个阶段。 最早是「KingRoot」这类工具的天下，装上应用点击一下，弹出「Root 成功」。那时候 Android 版本低，厂商对权限管理也没什么意识，一个 setuid 的 su 放在 &#x2F;system&#x2F;xbin 里就能解决大部分问题。后来系统安全模型逐渐收紧，这套玩法失效了，主流方案转成了解锁 Bootloader + 刷 Ma">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-15T14:08:52.000Z">
+<meta property="article:modified_time" content="2026-12-18T15:42:32.548Z">
+<meta property="article:author" content="drunkdream">
+<meta property="article:tag" content="android">
+<meta property="article:tag" content="cve">
+<meta property="article:tag" content="kernel">
+<meta property="article:tag" content="root">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://www.drunkdream.com/2026/12/15/root-redmi-k30pro/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://www.drunkdream.com/2026/12/15/root-redmi-k30pro/","path":"2026/12/15/root-redmi-k30pro/","title":"记录一次艰难的root红米k30pro过程"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>记录一次艰难的root红米k30pro过程 | 醉梦轩</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script size="300" alpha="0.6" zIndex="-1" src="https://cdnjs.cloudflare.com/ajax/libs/ribbon.js/1.0.2/ribbon.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+
+  <script src="/js/third-party/pace.js" defer></script>
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">醉梦轩</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">醉中无日月，梦里有乾坤</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#0x00-%E8%83%8C%E6%99%AF"><span class="nav-number">1.</span> <span class="nav-text">0x00 背景</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x01-%E5%88%A9%E7%94%A8%E6%BC%8F%E6%B4%9E-root%EF%BC%9A%E4%B8%8D%E5%90%8C%E6%BC%8F%E6%B4%9E%EF%BC%8C%E4%B8%8D%E5%90%8C%E6%89%93%E6%B3%95"><span class="nav-number">2.</span> <span class="nav-text">0x01 利用漏洞 root：不同漏洞，不同打法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%85%B8%E5%9E%8B%E5%86%85%E5%AD%98%E7%A0%B4%E5%9D%8F%EF%BC%9A%E9%97%AF%E3%80%8C%E4%BA%94%E5%85%B3%E3%80%8D"><span class="nav-number">2.1.</span> <span class="nav-text">1.1 典型内存破坏：闯「五关」</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E6%BC%8F%E6%B4%9E%E7%9B%B4%E6%8E%A5%E7%BB%99%E8%AF%BB%E5%86%99%E5%8E%9F%E8%AF%AD%EF%BC%9A%E8%B7%B3%E8%BF%87%E5%A4%A7%E9%83%A8%E5%88%86%E5%85%B3%E5%8D%A1"><span class="nav-number">2.2.</span> <span class="nav-text">1.2 漏洞直接给读写原语：跳过大部分关卡</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E6%94%BB%E5%87%BB%E6%8E%A7%E5%88%B6%E6%B5%81%E8%80%8C%E9%9D%9E-cred%EF%BC%9A%E8%AE%A9%E5%86%85%E6%A0%B8%E6%89%A7%E8%A1%8C%E6%88%91%E4%BB%AC%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="nav-number">2.3.</span> <span class="nav-text">1.3 攻击控制流而非 cred：让内核执行我们的代码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E5%BA%94%E7%94%A8%E5%B1%82-%E6%9C%8D%E5%8A%A1%E5%B1%82%E6%BC%8F%E6%B4%9E%EF%BC%9A%E5%AE%8C%E5%85%A8%E4%B8%8D%E9%80%82%E7%94%A8%E4%BA%94%E5%85%B3%E6%A1%86%E6%9E%B6"><span class="nav-number">2.4.</span> <span class="nav-text">1.4 应用层 &#x2F; 服务层漏洞：完全不适用五关框架</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">2.5.</span> <span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x02-%E5%85%88%E7%9C%8B%E8%AE%BE%E5%A4%87%E7%BB%99%E4%BA%86%E4%BB%80%E4%B9%88"><span class="nav-number">3.</span> <span class="nav-text">0x02 先看设备给了什么</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x03-%E9%80%9A%E7%94%A8%E5%86%85%E6%A0%B8-CVE%EF%BC%9A%E4%B8%A4%E8%BD%AE%E5%85%A8%E9%87%8F%E6%89%AB%E6%8F%8F"><span class="nav-number">4.</span> <span class="nav-text">0x03 通用内核 CVE：两轮全量扫描</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E6%B7%B1%E5%BA%A6%E9%AA%8C%E8%AF%81%E8%BF%87%E7%9A%84%E9%87%8D%E7%82%B9-CVE"><span class="nav-number">4.1.</span> <span class="nav-text">3.1 深度验证过的重点 CVE</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E6%89%B9%E9%87%8F%E6%8E%92%E9%99%A4%E7%9A%84%E7%B1%BB%E5%88%AB"><span class="nav-number">4.2.</span> <span class="nav-text">3.2 批量排除的类别</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x04-%E5%8F%82%E8%80%83-GitHub-%E4%B8%8A%E5%90%8C%E7%B3%BB%E7%BB%9F-%E5%90%8C%E8%8A%AF%E7%89%87%E7%9A%84%E5%85%AC%E5%BC%80-PoC"><span class="nav-number">5.</span> <span class="nav-text">0x04 参考 GitHub 上同系统&#x2F;同芯片的公开 PoC</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-yijiacloud-ghostlock-4-19-k40%EF%BC%88CVE-2026-43499%EF%BC%89%E2%80%94-%E7%A7%BB%E6%A4%8D%E5%A4%B1%E8%B4%A5"><span class="nav-number">5.1.</span> <span class="nav-text">4.1 yijiacloud&#x2F;ghostlock-...-4.19-k40（CVE-2026-43499）— 移植失败</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-zzzxxxxxxxxxx-GhostLock-GOT-W29%EF%BC%88CVE-2026-43499%EF%BC%89"><span class="nav-number">5.2.</span> <span class="nav-text">4.2 zzzxxxxxxxxxx&#x2F;GhostLock-GOT-W29（CVE-2026-43499）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-koast18-cve-2023-6931-hitv205n%EF%BC%88CVE-2023-6931%EF%BC%89"><span class="nav-number">5.3.</span> <span class="nav-text">4.3 koast18&#x2F;cve-2023-6931-hitv205n（CVE-2023-6931）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-Qingizi7-cve-2025-21479-iqooneo8%EF%BC%88CVE-2025-21479%EF%BC%89"><span class="nav-number">5.4.</span> <span class="nav-text">4.4 Qingizi7&#x2F;cve-2025-21479_iqooneo8（CVE-2025-21479）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-%E5%85%B6%E5%AE%83%EF%BC%88CVE-2026-98260-CVE-2026-89791-CVE-2026-46242-%E7%AD%89%EF%BC%89"><span class="nav-number">5.5.</span> <span class="nav-text">4.5 其它（CVE-2026-98260 &#x2F; CVE-2026-89791 &#x2F; CVE-2026-46242 等）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-keto0422-CVE-2023-33107-%E2%80%94-%E5%90%8C-CVE-%E7%9A%84%E5%AE%8C%E6%95%B4-writeup"><span class="nav-number">5.6.</span> <span class="nav-text">4.6 keto0422&#x2F;CVE-2023-33107 — 同 CVE 的完整 writeup</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-TaTrap-Pixel4XL-GPU-TempRoot%EF%BC%88CVE-2023-33107%EF%BC%89"><span class="nav-number">5.7.</span> <span class="nav-text">4.7 TaTrap&#x2F;Pixel4XL_GPU_TempRoot（CVE-2023-33107）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-8-miyoubi-Fracture%EF%BC%88CVE-2023-33107%EF%BC%89%E2%80%94-%E6%9C%80%E7%BB%88%E8%93%9D%E6%9C%AC"><span class="nav-number">5.8.</span> <span class="nav-text">4.8 miyoubi&#x2F;Fracture（CVE-2023-33107）— 最终蓝本</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x05-%E6%9C%80%E7%BB%88%E9%80%89%E6%8B%A9%EF%BC%9ACVE-2023-33107"><span class="nav-number">6.</span> <span class="nav-text">0x05 最终选择：CVE-2023-33107</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E9%AB%98%E9%80%9A%E4%B8%93%E5%B1%9E-CVE%EF%BC%9A%E4%BF%A1%E6%81%AF%E4%B8%A5%E9%87%8D%E4%B8%8D%E8%B6%B3"><span class="nav-number">6.1.</span> <span class="nav-text">5.1 高通专属 CVE：信息严重不足</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E5%8F%AF%E8%BE%BE%E9%9D%A2%E5%AE%9E%E6%B5%8B%EF%BC%9A%E6%8E%A8%E7%BF%BB%E4%BA%86%E5%87%A0%E4%B8%AA%E6%83%B3%E5%BD%93%E7%84%B6"><span class="nav-number">6.2.</span> <span class="nav-text">5.2 可达面实测：推翻了几个想当然</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-%E5%94%AF%E4%B8%80%E7%9A%84%E7%AD%94%E6%A1%88"><span class="nav-number">6.3.</span> <span class="nav-text">5.3 唯一的答案</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-%E4%BF%AE%E5%A4%8D%E8%A1%A5%E4%B8%81%E7%9A%84%E5%8F%8D%E5%90%91%E5%8D%B0%E8%AF%81"><span class="nav-number">6.4.</span> <span class="nav-text">5.4 修复补丁的反向印证</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x06-%E4%BB%8E%E6%82%AC%E7%A9%BA%E9%A1%B5%E5%88%B0%E5%86%85%E6%A0%B8%E8%AF%BB"><span class="nav-number">7.</span> <span class="nav-text">0x06 从悬空页到内核读</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-%E8%B5%A2%E5%BE%97%E7%AB%9E%E4%BA%89"><span class="nav-number">7.1.</span> <span class="nav-text">6.1 赢得竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-2-%E8%AE%A9-task-struct-%E8%90%BD%E5%88%B0%E6%82%AC%E7%A9%BA%E9%A1%B5%E4%B8%8A"><span class="nav-number">7.2.</span> <span class="nav-text">6.2 让 task_struct 落到悬空页上</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-3-%E7%BB%93%E6%9E%84%E5%81%8F%E7%A7%BB%E4%B8%8D%E8%83%BD%E7%85%A7%E6%8A%84"><span class="nav-number">7.3.</span> <span class="nav-text">6.3 结构偏移不能照抄</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x07-%E6%94%B9-cred-%E6%8B%BF%E5%88%B0-uid-0"><span class="nav-number">8.</span> <span class="nav-text">0x07 改 cred 拿到 uid&#x3D;0</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x08-%E7%BB%95%E8%BF%87-SELinux"><span class="nav-number">9.</span> <span class="nav-text">0x08 绕过 SELinux</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x09-%E4%BB%8E%E4%B8%80%E6%AC%A1%E6%80%A7-root-%E5%88%B0%E5%8F%AF%E5%8F%8D%E5%A4%8D%E4%BD%BF%E7%94%A8%E7%9A%84-su"><span class="nav-number">10.</span> <span class="nav-text">0x09 从一次性 root 到可反复使用的 su</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%A4%E4%BA%92-shell-%E7%9A%84%E5%87%A0%E4%B8%AA%E5%9D%91"><span class="nav-number">10.1.</span> <span class="nav-text">交互 shell 的几个坑</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%8A-su-%E6%94%BE%E8%BF%9B-PATH"><span class="nav-number">10.2.</span> <span class="nav-text">把 su 放进 PATH</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x0A-%E8%BE%B9%E7%95%8C%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%99%E4%BB%8D%E7%84%B6%E4%B8%8D%E6%98%AF%E3%80%8C%E6%B0%B8%E4%B9%85-root%E3%80%8D"><span class="nav-number">11.</span> <span class="nav-text">0x0A 边界：为什么这仍然不是「永久 root」</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#0x0B-%E6%80%BB%E7%BB%93"><span class="nav-number">12.</span> <span class="nav-text">0x0B 总结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="drunkdream"
+      src="/images/logo.gif">
+  <p class="site-author-name" itemprop="name">drunkdream</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">85</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">12</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">72</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://www.drunkdream.com/2026/12/15/root-redmi-k30pro/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/logo.gif">
+      <meta itemprop="name" content="drunkdream">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="醉梦轩">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="记录一次艰难的root红米k30pro过程 | 醉梦轩">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          记录一次艰难的root红米k30pro过程
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-15 22:08:52" itemprop="dateCreated datePublished" datetime="2026-12-15T22:08:52+08:00">2026-12-15</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-18 23:42:32" itemprop="dateModified" datetime="2026-12-18T23:42:32+08:00">2026-12-18</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Android/" itemprop="url" rel="index"><span itemprop="name">Android</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="0x00-背景"><a href="#0x00-背景" class="headerlink" title="0x00 背景"></a>0x00 背景</h2><p>Root Android 设备这件事，这些年经历了几个阶段。</p>
+<p>最早是「KingRoot」这类工具的天下，装上应用点击一下，弹出「Root 成功」。那时候 Android 版本低，厂商对权限管理也没什么意识，一个 setuid 的 <code>su</code> 放在 <code>/system/xbin</code> 里就能解决大部分问题。后来系统安全模型逐渐收紧，这套玩法失效了，主流方案转成了<strong>解锁 Bootloader + 刷 Magisk</strong>。这条路稳定可靠，代价是要清除数据、失去保修，还要跟各种平台的解锁政策斗智斗勇。</p>
+<p>最近两年风向又变了。借助 AI 辅助分析内核源码和反汇编，挖掘和利用内核漏洞的门槛被大幅拉低，「借漏洞拿临时 root」重新流行起来。它不需要解锁、不清除数据、不改动分区，代价是<strong>重启后失效</strong>——更像是一种「当场可用」的权限。</p>
+<p>这次的目标是一台19年的老手机 —— 红米 K30 Pro Zoom（代号 <code>lmi</code>），系统 MIUI 14（<code>V14.0.4.0.SJKCNXM</code>）&#x2F; Android 12（SDK 31），内核 <code>4.19.157-perf</code>（2023-04-17 构建），安全补丁日期停在 <strong>2023-04-01</strong>。Bootloader 处于锁定状态，<code>verifiedbootstate=green</code>、<code>dm-verity enforcing</code>。由于不想解锁 Bootloader，并且觉得一款 6 年前的手机应该会有大量漏洞可以利用，于是决定走漏洞路线，没想到却花了甚是一番工夫。</p>
+<p>整个过程中主要借助 <strong>CodeBuddy + DeepSeek V4.1 Flash</strong> 完成源码分析、反汇编解读和脚本编写，本文也由它协助整理与润色。</p>
+<span id="more"></span>
+
+<h2 id="0x01-利用漏洞-root：不同漏洞，不同打法"><a href="#0x01-利用漏洞-root：不同漏洞，不同打法" class="headerlink" title="0x01 利用漏洞 root：不同漏洞，不同打法"></a>0x01 利用漏洞 root：不同漏洞，不同打法</h2><h3 id="1-1-典型内存破坏：闯「五关」"><a href="#1-1-典型内存破坏：闯「五关」" class="headerlink" title="1.1 典型内存破坏：闯「五关」"></a>1.1 典型内存破坏：闯「五关」</h3><p>最常见的一类，是 UAF、越界写这类内存破坏漏洞。它们通常只给一个「写坏某块内存」的起点，要变成 root 还得自己补齐一堆能力。把这个过程拆开，本质上要解决五个问题——后面会反复提到「KASLR」「任意读」「写原语」这些词，先放到一个框架里：</p>
+<ol>
+<li><strong>内核在哪</strong>（KASLR）—— 系统每次开机，内核在内存里的位置都会被随机打乱。你连内核加载在哪个地址都不知道，就没法改它。所以第一步必须算出这次开机的「内核基址」。</li>
+<li><strong>我是谁</strong>（<code>current</code> 定位）—— 内核里每个进程都有一个描述结构（<code>task_struct</code>），里面记着它的 uid、权限等。要改自己的权限，得先找到「当前进程」这个结构在哪个地址。</li>
+<li><strong>把伪造数据放进去</strong>（结构投递）—— 大部分内核漏洞都需要往一个精确位置塞入我们伪造的数据结构，才能触发后续的内存破坏。这一步就像把钥匙插进锁孔，位置差一点都不行。不同漏洞填入的结构不同，比如后面会遇到的 <code>rt_mutex_waiter</code>。</li>
+<li><strong>能读内核内存</strong>（任意读）—— 用来验证前面的步骤有没有成功、以及读取需要的信息（比如找到目标结构）。</li>
+<li><strong>能写内核内存</strong>（任意写）—— 最后一步，把 cred 里的 uid 改成 0，完成提权。</li>
+</ol>
+<p>这五关是评价一个公开 PoC 能不能移植到本机的通用框架——后面 0x04 里对比两份 exploit 时，就是逐关来看的。<strong>但它只适用于典型内存破坏类漏洞</strong>，下面几类漏洞的打法就完全不同。</p>
+<h3 id="1-2-漏洞直接给读写原语：跳过大部分关卡"><a href="#1-2-漏洞直接给读写原语：跳过大部分关卡" class="headerlink" title="1.2 漏洞直接给读写原语：跳过大部分关卡"></a>1.2 漏洞直接给读写原语：跳过大部分关卡</h3><p>有些漏洞威力很大，一触发就直接拿到任意读写能力，那前面几关根本不用按部就班走。</p>
+<p>比如 CVE-2025-21479：通过 GPU 命令 <code>CP_SMMU_TABLE_UPDATE</code> 把 GPU 页表指向任意物理页，一步就拿到任意物理内存读写。这种情况下「内核在哪」「我是谁」都可以后续再解决，甚至不需要——直接改物理内存即可。</p>
+<p>本次的 33107 也类似：它的悬空 PTE 直接提供了 GPU 读写能力，所以流程是「先有读写原语 → 再用它扫描 <code>task_struct</code> → 定位 cred → 改写」，而不是先算 KASLR 再投递结构。这正是本文最后成功的路线。</p>
+<h3 id="1-3-攻击控制流而非-cred：让内核执行我们的代码"><a href="#1-3-攻击控制流而非-cred：让内核执行我们的代码" class="headerlink" title="1.3 攻击控制流而非 cred：让内核执行我们的代码"></a>1.3 攻击控制流而非 cred：让内核执行我们的代码</h3><p>还有一类漏洞的目标不是「改 cred 里的 uid」，而是<strong>让内核执行我们构造的代码</strong>。</p>
+<p>CVE-2026-43499 和 Fracture 的 SELinux 阶段走的就是控制流劫持：伪造 <code>thread.cpu_context</code>，让内核在进程切换时「恢复」出一个假的现场，从而跳到我们安排好的 ROP 链上。五关框架里的「写原语」这一步，在这里变成了「构造可控的指令序列 + 找到合适的 store gadget」。这类打法更灵活——能写 <code>selinux_state.enforcing</code>，理论上也能写任何内核内存。</p>
+<h3 id="1-4-应用层-服务层漏洞：完全不适用五关框架"><a href="#1-4-应用层-服务层漏洞：完全不适用五关框架" class="headerlink" title="1.4 应用层 &#x2F; 服务层漏洞：完全不适用五关框架"></a>1.4 应用层 &#x2F; 服务层漏洞：完全不适用五关框架</h3><p>最后一类根本不碰内核内存，而是找高权限服务的逻辑缺陷（confused deputy、权限检查漏洞等）。它能否拿到 root，取决于那个服务本身有多大权限、又暴露了什么接口——如果服务以 root 运行且错误地暴露了能执行命令或写文件的接口，就能直接提权。</p>
+<p><strong>纯靠服务就能 root 的例子确实存在</strong>。最典型的是 <strong>OnePlus 15</strong>（OxygenOS，2026 年 9 月披露，研究者 Rasmus Moorats）：一个<strong>不需要任何特殊权限</strong>的普通 App，把输入交给系统服务 <strong>AtlasService</strong>，后者把不可信输入拼进 shell 命令（命令注入）；命令在受限的 <code>dumpstate</code> SELinux 域里以 root 执行，再触达 vendor HAL <code>olc2</code>——它的「仅允许 root 调用者」检查被绕过，最终拿到一个拥有完整 Linux capabilities 的 root shell。整个过程<strong>不依赖任何内核漏洞</strong>，纯粹是系统服务&#x2F;HAL 的输入信任和调用者校验问题。修复版本是 OxygenOS 16.0.10.500(EX01)。</p>
+<p>另一个例子是 <strong>Samsung Knox DualDAR</strong>（CVE-2026-21102，2026 年披露）：受影响机型包括 <strong>Galaxy S23</strong> 和 bootloader 锁定的 <strong>Galaxy S26</strong>。零权限 App 通过 <code>relayAsync</code> 接口触发 confused deputy，在 <code>dualdard</code> 守护进程里拿到代码执行——不过到这一步只是 system 级，它接着利用了 <code>/dev/dd</code> 驱动的 page UAF 拿内核读写、关 SELinux，才最终 root。这说明这类漏洞也常作为<strong>链条的第一环</strong>：先靠服务打开高权限进程的门，再接一个内核漏洞完成提权。</p>
+<p>本文也试过这条：MIUI 的 <code>miui.shell</code> 服务、<code>IShellService</code> 的 16 个 handler，结果权限检查完整，没有找到可利用点。</p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>不同漏洞能给的能力不同，打法就不同：<strong>内存破坏类要闯五关；直接给读写的能跳过大部分；控制流劫持改写内核执行路径；应用层漏洞则另起炉灶</strong>。</p>
+<p>本文的探索过程恰好把这几类都碰了一遍：先系统性扫了一堆通用内核 CVE（1.1 那一类），再试了高通专属漏洞和应用层服务，最后发现真正可用的是 1.2 那类——33107 直接给了 GPU 读写原语，才有了后面 0x06~0x08 的完整利用链。</p>
+<h2 id="0x02-先看设备给了什么"><a href="#0x02-先看设备给了什么" class="headerlink" title="0x02 先看设备给了什么"></a>0x02 先看设备给了什么</h2><p>动手之前先把设备的「地形」摸清楚，这一步决定了后面所有方案的可行性。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">$ adb shell <span class="built_in">id</span></span><br><span class="line">uid=2000(shell) ... context=u:r:shell:s0</span><br><span class="line"></span><br><span class="line">$ adb shell <span class="string">&#x27;getprop ro.boot.flash.locked; getprop ro.boot.verifiedbootstate; getprop ro.boot.veritymode&#x27;</span></span><br><span class="line">1</span><br><span class="line">green</span><br><span class="line">enforcing</span><br><span class="line"></span><br><span class="line">$ adb shell <span class="string">&#x27;ls -l /dev/kgsl-3d0&#x27;</span></span><br><span class="line">crw-rw-rw- 1 system system 502, 0 ... /dev/kgsl-3d0</span><br></pre></td></tr></table></figure>
+
+<p>几个关键结论：</p>
+<ul>
+<li>Bootloader 锁着，AVB 校验通过，dm-verity 强制生效；</li>
+<li><code>/</code> 是 system-as-root，挂载为 <code>ro</code>，即使 root 也无法 <code>remount,rw</code> 写 <code>/system</code>；</li>
+<li>GPU 设备节点 <code>/dev/kgsl-3d0</code> 是 <strong>0666</strong>，shell 用户可以直接 <code>ioctl</code>。</li>
+</ul>
+<p>最后一点是最有价值的入口。GPU 驱动（KGSL）是高通平台上权限最高、结构最复杂、历史漏洞最多的一个子系统，而它的设备节点居然对所有人开放。</p>
+<h2 id="0x03-通用内核-CVE：两轮全量扫描"><a href="#0x03-通用内核-CVE：两轮全量扫描" class="headerlink" title="0x03 通用内核 CVE：两轮全量扫描"></a>0x03 通用内核 CVE：两轮全量扫描</h2><p>真正动手之前，先做了一轮相当系统的漏洞筛选。事后看，这段「弯路」几乎占了整个工作量的三分之二——但正是它把范围收敛到了唯一可行的入口。</p>
+<p>这一块前后做了两轮，加起来把 239 个通用 CVE 和 156 条 4.19 分支修复逐一筛了一遍。下面按「深度验证」和「批量排除」分开列。</p>
+<h3 id="3-1-深度验证过的重点-CVE"><a href="#3-1-深度验证过的重点-CVE" class="headerlink" title="3.1 深度验证过的重点 CVE"></a>3.1 深度验证过的重点 CVE</h3><p>这些是真正编译 PoC、在 QEMU 或真机上跑过、或逐条反汇编核验过的。按<strong>漏洞是否真的存在于本机</strong>分成两类。</p>
+<p><strong>A. 理论上存在、实际上却不存在的漏洞</strong></p>
+<p>有些 CVE 表面看完全符合条件——影响 4.19、补丁日期晚于本机 SPL、shell 可达——但深入核验后发现本机根本没有对应代码，或厂商已回移补丁。这类最容易被「SPL 旧 &#x3D; 全都没修」的想当然误导：</p>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>子系统</th>
+<th>为什么实际上不存在</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CVE-2023-4622</strong></td>
+<td>unix-socket</td>
+<td>唯一同时满足前三条的边界候选。反汇编 <code>unix_stream_sendpage</code>，发现 <code>skb_peek_tail</code> 前已有 <code>_raw_spin_lock</code>（锁 &#x3D; <code>sk_receive_queue.lock</code>），覆盖到 unlock 之后 —— <strong>厂商提前回移了锁补丁</strong></td>
+</tr>
+<tr>
+<td><strong>CVE-2026-89791</strong></td>
+<td>perf_mmap_close</td>
+<td>一度被 OSV agent 判为 P0，但追踪修复 patch 的 <code>Fixes:</code> 行后发现：根因是 2025-08 的 commit <code>59741451b49c</code> 把 <code>atomic_inc()</code> 改成 <code>atomic_set(1)</code>，CVE 的「隐形 1→1 写」正源于此；4.19 用的是真实 <code>atomic_inc()</code>（1→2），<strong>根本没有这个 root cause</strong>。QEMU KASAN 跑 5.3 万次 mmap + 1.1 万次 close 竞态零报告</td>
+</tr>
+<tr>
+<td><strong>CVE-2024-26926 &#x2F; 46740 &#x2F; 56556</strong></td>
+<td>Binder</td>
+<td>2024–2025 年的三个 Binder EoP，内核 CNA 明确 <strong>4.19 不在受影响分支</strong>（相关代码 5.x 才引入）；本机符号表也确认 <code>binder_get_object</code>、<code>binder_add_freeze_work</code> 都不存在</td>
+</tr>
+<tr>
+<td><strong>CVE-2024-36972</strong></td>
+<td>net&#x2F;unix</td>
+<td>依赖 <code>oob_skb</code> 机制，4.19 根本没有（5.x 引入）</td>
+</tr>
+<tr>
+<td>futex private hash 族（CVE-2026-98788 &#x2F; 80758 &#x2F; 80776 等）</td>
+<td>futex</td>
+<td>private hash 是 5.x+ 引入的结构，4.19 的 <code>kernel/futex.c</code> 里既无 <code>mm-&gt;futex</code> 也无 <code>futex_phash</code></td>
+</tr>
+<tr>
+<td><strong>CVE-2026-90003</strong></td>
+<td>futex</td>
+<td>描述限定 <code>PREEMPT_RT</code>；4.19 的 requeue PI 走 <code>rt_mutex_waiter</code>，无 <code>rcuwait</code>、无 <code>futex_requeue_pi_complete</code></td>
+</tr>
+<tr>
+<td><strong>CVE-2025-38212</strong></td>
+<td>ipc</td>
+<td>真机 <code>/proc/config.gz</code> 实测 <code>CONFIG_SYSVIPC</code> &#x2F; <code>CONFIG_POSIX_MQUEUE</code> 均未开启，无攻击面</td>
+</tr>
+</tbody></table>
+<p>这一类的教训很一致：<strong>对老分支，必须追踪 <code>Fixes:</code> commit 的引入语义、并逐条反汇编核验，不能只看 CVE 编号和受影响版本表</strong>。</p>
+<p><strong>B. 漏洞确实存在，但无法转化为可用的提权原语</strong></p>
+<table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>子系统</th>
+<th>验证过程与结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CVE-2024-26923</strong></td>
+<td>AF_UNIX GC</td>
+<td>源码确认本机存在；用 socketpair + SCM_RIGHTS + connect() 竞态，在 QEMU 的窗口放大内核上确定性触发 <code>BUG@unix_gc:260</code>。为确认因果关系，把 4.19.314 的修复补丁加回去跑同一 PoC，<strong>50 轮全部没有触发 BUG</strong>（即「50&#x2F;50 干净」）。但这是人为放大到微秒级的窗口，自然窗口（约 100ns）跑 1200 轮仍未命中，且终归是 DoS 而非可控写 → 放弃</td>
+</tr>
+<tr>
+<td><strong>CVE-2024-36971</strong></td>
+<td>网络 dst</td>
+<td>RCU 违规 UAF：内核先 <code>dst_release()</code>、后清空 <code>sk_dst_cache</code>，并发 <code>send()</code> 会拿到引用计数已归零的 dst，超过 RCU grace period 后成为 UAF。PoC 在本机 <code>&lt;1s</code> 触发内核 panic（<code>bootreason=kernel_panic,bug</code>），QEMU + KASAN 下 3&#x2F;3 复现、叠加官方修复后 3&#x2F;3 消失，因果钉死。但<strong>利用链走不通</strong>：这个 UAF 发生在 <code>ip6_dst_cache</code>（order-1 页、每页 32 个对象），downstream 第一次深度使用就会读 <code>dst-&gt;dev-&gt;features</code>，而 freed 对象开头被 SLUB freelist 覆盖、<code>dev</code>（offset 0）恒为 NULL，2.49 秒内就 NULL deref 崩溃；想把可控对象喷到同一页需要 page-level cross-cache，但 spray 线程会抢占 CPU 破坏竞态、slab 里还有活跃 dst 无法整页归还、崩溃又来不及等 cross-cache 生效——四条结构性障碍叠加，属于「单 UAF 到 LPE 的经典鸿沟」，最终只当 DoS 结案</td>
+</tr>
+<tr>
+<td><strong>CVE-2023-52609</strong></td>
+<td>Binder</td>
+<td>Task A 用 <code>mmget_not_zero()</code> 固定远端 mm，与 Task B 的 <code>do_exit()</code> 竞争时最后一个 <code>mmput()</code> 由 A 执行；<code>____fput()</code> 的清理排队成 TWA_RESUME，但 A 随后睡眠等待一个永远不会到来的 binder 回复 → 释放被无限期推迟。关键是 A 持引用期间 mm 不会释放，<strong>根本不存在释放后使用</strong>，所以是 hang&#x2F;可用性问题而非 UAF，上游 CVSS 也只给了 A:H</td>
+</tr>
+<tr>
+<td><strong>CVE-2023-6932</strong></td>
+<td>IPv4 IGMP</td>
+<td><code>igmp_timer_expire()</code> 在 RCU 读锁保护的对象上注册定时器，对象被另一线程释放后定时器仍触发 → refcount UAF，官方称可本地提权。App 可用 <code>IP_ADD_MEMBERSHIP</code> 加入组播（无需特权），但触发<strong>依赖收到 IGMP query 报文</strong>，需要网络侧配合，可控性差，未推进到利用（注：CVE-2024-0584 与之重复，已被 REJECTED）</td>
+</tr>
+<tr>
+<td><strong>CVE-2024-26625</strong></td>
+<td>AF_LLC</td>
+<td><code>llc_ui_release()</code> 释放 sk 时漏了 <code>sock_orphan()</code>，<code>sk-&gt;sk_wq</code> 仍指向 <code>socket_wq</code>，随后 inode 释放走 <code>kfree_rcu(wq)</code>；在飞 skb 的 TX 完成回调又读这个已释放的 wq → UAF 读（kmalloc-128）。QEMU 需挂真实 e1000e 网卡拖慢 TX 完成才复现成功（3&#x2F;3，修复版 3&#x2F;3 不崩）。但 <code>llc_ui_create()</code> 强制要求 <code>CAP_NET_RAW</code>，<strong>shell 和 app 都创建不了 LLC socket</strong>，入口直接封死</td>
+</tr>
+<tr>
+<td><strong>CVE-2024-26636</strong></td>
+<td>AF_LLC</td>
+<td>曾一度被当成「唯一有 LPE 价值的可控 OOB 写」，后经上游 commit 与 syzbot 栈核对<strong>定性纠正</strong>：真实后果是 <code>skb_under_panic</code> → kernel BUG → panic。数字链条是 <code>hard_header_len == 0</code> 时 <code>skb_reserve(3)</code> 后 LLC 头把 headroom 吃光，<code>eth_header()</code> 再 <code>skb_push(14)</code> 下溢——<code>skb_push()</code> <strong>在写任何字节之前就 panic</strong>（KASAN report 数 &#x3D; 0），根本没有越界写发生 → 纯 DoS，结案</td>
+</tr>
+<tr>
+<td><strong>CVE-2024-41012</strong></td>
+<td>fs&#x2F;filelock</td>
+<td>悬垂 <code>file_lock</code>。触发需要「第一次加锁成功、第二次解锁失败」的不对称，而 4.19 的 <code>selinux_file_lock()</code> 对 lock&#x2F;unlock 一律同等调用 <code>file_has_perm(...FILE__LOCK)</code>，AppArmor&#x2F;Smack 又未启用 → 构造不出不对称；修复作者自评 ENOMEM 路径「in theory, AFAIK not in practice」→ <strong>本机不可达</strong></td>
+</tr>
+<tr>
+<td><strong>CVE-2024-41049</strong></td>
+<td>fs&#x2F;filelock tracepoint</td>
+<td>UAF 读发生在 <code>trace_posix_lock_inode()</code> 内部，必须先启用该 tracepoint 才能让内核走这条路径；但 shell 域<strong>无法读 tracefs</strong>（连 tracepoint 的 id 文件都读不到），也没有可靠办法盲猜 → 不可达</td>
+</tr>
+<tr>
+<td><strong>CVE-2026-98276</strong></td>
+<td>UDP socket</td>
+<td>真实、未修、无需特权的 UAF，QEMU KASAN 下窗口放大后 60&#x2F;60 命中 + KASAN 报告。但真机两个致命问题：①RMW 窗口约 ns 级，用户态时序抖动 µs 级，单次对齐概率仅 <code>1e-3~1e-4</code>，且每个 socket <strong>只有一次</strong>有效触发机会（<code>sock_enable_timestamp</code> 的 <code>if(!sock_flag)</code>，setsockopt 路径又持锁）；②真机无 KASAN，<strong>赢了竞态也是静默 UAF</strong>——读到的还是旧指针、写进已释放但映射仍在的页，不崩不报错，无法判断是否命中。后续做了 kmalloc-2048 reclaim + 伪造 <code>sk_filter</code>(<code>0x108</code>)、<code>sk_data_ready</code> 的完整利用工程，累计约 62 万次尝试设备仍全程存活（window 1µs、reclaim 抢不进去）→ 放弃</td>
+</tr>
+<tr>
+<td><strong>CVE-2026-43499</strong></td>
+<td>futex requeue PI</td>
+<td>前期投入最大的一条，<strong>唯一真正拿到写原语形态的候选</strong>，也是典型的「有写无读」困境。在 QEMU 测试内核加探针后，G.16 实测出两种写形态（借 <code>__rb_erase_augmented</code> 的 <code>*(child) = pc</code> 做指针写、以及清零写），G.17 还端到端验证了劫持 fops 让用户态 <code>read()</code> 走到 fake 表。但真机上三个坎全过不去：①<strong>没有读原语</strong>——只有写 + KASLR slide，无法读取 <code>task-&gt;mm</code> 定位目标，也无法验证写是否命中（真机行为与静态代码不一致，怀疑 hash 输入被启动随机化处理）；②G.29 实测写 <code>futex_hashsize</code> 全局，碰撞密度仍是 1&#x2F;2048，<strong>写原语根本打不到 .data</strong>；③G.28&#x2F;G.29 发现节点在树上时字段全由内核写、可控时刻节点必已出树，<code>[9]/[11]</code> 处必然解引用 → <code>panic_on_oops=1</code> 下 oops 即重启，收尾不干净。写原语缺读原语配套，无法闭环 → 证死</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-批量排除的类别"><a href="#3-2-批量排除的类别" class="headerlink" title="3.2 批量排除的类别"></a>3.2 批量排除的类别</h3><p>其余 CVE 按配置闸门和能力闸门批量排除，不逐个展开：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>代表 CVE</th>
+<th>排除原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>需要 <code>CAP_NET_ADMIN</code></td>
+<td>CVE-2023-3609 &#x2F; 3776 &#x2F; 4128 &#x2F; 4206 &#x2F; 4207 &#x2F; 4208（cls_u32&#x2F;cls_fw UAF）、CVE-2023-32233 &#x2F; 3390 &#x2F; 35001、CVE-2024-1086（nf_tables）</td>
+<td>装规则需特权；且 <code>NF_TABLES=n</code></td>
+</tr>
+<tr>
+<td>配置未开启</td>
+<td>CVE-2023-4623（sch_hfsc）、CVE-2023-4921（sch_qfq）、CVE-2024-50264（vsock）、CVE-2025-38212（SYSVIPC）</td>
+<td>本机 config 中对应项均未编译</td>
+</tr>
+<tr>
+<td>需要 <code>CAP_NET_RAW</code></td>
+<td>AF_PACKET 系列</td>
+<td><code>packet_create()</code> 首行即检查，Android 无 user namespace</td>
+</tr>
+<tr>
+<td>文件系统挂载类（25 条）</td>
+<td>ext4 &#x2F; f2fs &#x2F; jfs &#x2F; nilfs2 &#x2F; btrfs &#x2F; ceph &#x2F; gfs2 &#x2F; smb</td>
+<td>普通 app 无挂载能力，外置存储走 FUSE</td>
+</tr>
+<tr>
+<td>特定硬件&#x2F;架构（45 条）</td>
+<td>USB &#x2F; HID &#x2F; DVB &#x2F; NFC &#x2F; ath9k &#x2F; 9p &#x2F; RDMA &#x2F; KVM</td>
+<td>硬件不匹配或架构不符</td>
+</tr>
+<tr>
+<td>netfilter &#x2F; proc &#x2F; sysfs</td>
+<td>—</td>
+<td>可写项均需 root，其余是信息泄露</td>
+</tr>
+<tr>
+<td>FUSE &#x2F; overlay</td>
+<td>—</td>
+<td><code>/dev/fuse</code> 0600 root，mount 需 <code>CAP_SYS_ADMIN</code></td>
+</tr>
+<tr>
+<td>Bluetooth</td>
+<td>CVE-2023-40283 &#x2F; CVE-2024-26801</td>
+<td>虽有 <code>net_bt_admin</code> 组，但 SELinux 拒绝所有 <code>AF_BLUETOOTH</code> socket</td>
+</tr>
+</tbody></table>
+<p>第二轮还有一个意外收获：<strong>「安全补丁日期旧」不等于「所有 CVE 都没修」</strong>。厂商会选择性回移补丁（如 CVE-2023-4622），而 4.19 在 2024-12 就 EOL 了，2025–2026 的 CVE 很多根本不适用于这个老分支——必须逐条核对源码，不能只看 CNA 的 affected 版本表或设备的 SPL。</p>
+<h2 id="0x04-参考-GitHub-上同系统-同芯片的公开-PoC"><a href="#0x04-参考-GitHub-上同系统-同芯片的公开-PoC" class="headerlink" title="0x04 参考 GitHub 上同系统&#x2F;同芯片的公开 PoC"></a>0x04 参考 GitHub 上同系统&#x2F;同芯片的公开 PoC</h2><p>由于没有找到有突破口的漏洞，于是换了个思路：<strong>直接找别人已经写好的、针对相同或相近内核&#x2F;芯片的 PoC</strong>，逐个下载、编译、在本机验证。下面按验证深度逐个介绍。</p>
+<h3 id="4-1-yijiacloud-ghostlock-4-19-k40（CVE-2026-43499）—-移植失败"><a href="#4-1-yijiacloud-ghostlock-4-19-k40（CVE-2026-43499）—-移植失败" class="headerlink" title="4.1 yijiacloud/ghostlock-...-4.19-k40（CVE-2026-43499）— 移植失败"></a>4.1 <code>yijiacloud/ghostlock-...-4.19-k40</code>（CVE-2026-43499）— 移植失败</h3><p>仓库地址：<a href="https://github.com/yijiacloud/ghostlock-cve-2026-43499-4.19-k40">https://github.com/yijiacloud/ghostlock-cve-2026-43499-4.19-k40</a></p>
+<p>目标 Redmi K40 &#x2F; SM8250-AC，内核 <code>4.19.157-perf-g9607d8651312</code>——同为 4.19.157-perf、同 SoC 家族，只是 build id 与本机 <code>g8779875ad741</code> 不同。这是最令人不甘心的一个：符号、前置条件、栈布局、编译全部通过，真机上也跑通了前三个阶段（payload 加载 → p0 profile → KASLR 框架），偏移表按本机 vmlinux 的 kallsyms&#x2F;RELA 逐项重算过（<code>configfs_write_bin_file</code> 差 <code>+0x500</code>、<code>ashmem_fops</code> 差 <code>+0x1c930</code> 等），但最后卡死在本机特有的三个问题上：</p>
+<ol>
+<li><strong>碰撞阈值错误</strong>。exploit 自带的 <code>KernelSnitch</code> 用 <code>threshold = approx × 5</code>，本机算出来是 40 tick——正好落在噪声带 40–80 里（真碰撞在 120–520），收集的全是假阳性。移植本项目已验证的 <code>floor=100</code> + 双次 min-of-6 取 max 后，这一关过了：<code>thr=100 floor=100</code>，稳定找到 3 个真碰撞。</li>
+<li><strong>厂商 hash 模型不符</strong>。上游用标准 jhash（<code>0xdeadbeef</code>），本机是 <code>0xdeadbeff</code> + 自定义 mix——可修，换成实测 hash 即可。</li>
+<li><strong>KASLR 死结（真正卡死的地方）</strong>。<code>slide_leak_kernel_base()</code> 只有 <code>/proc/kallsyms</code> 和 <code>dmesg</code> 两个来源，<strong>都被 SELinux 拒绝</strong>；回退的 boot_id rb-gadget 又是占位常量、会 panic。前两关修完后仍失败，<code>mm_struct leak failed</code> 试遍 8 种尺寸都不命中。</li>
+</ol>
+<p>后果是致命的：这条链后续全部依赖「先拿到 <code>mm_struct</code> → 构造 fake kernel page → pipe phys-rw → cred patch」，<strong>拿不到内核基址就一步也走不下去</strong>。它跟本项目自己的 KASLR 路线（perf IP 采样）不兼容，要替换就得重写整个前半段——超出「移植」范畴。这也是为什么 4.2 的 GOT-W29 那么关键：它恰好换掉了这个死结。</p>
+<p>顺便一提：网上那些「4.19 适配」的 root 仓库（GhostLock 各种变体）不少是蹭 CVE 热度的可疑仓库，build id 和偏移表都针对别的机型，不能直接拿来用。</p>
+<h3 id="4-2-zzzxxxxxxxxxx-GhostLock-GOT-W29（CVE-2026-43499）"><a href="#4-2-zzzxxxxxxxxxx-GhostLock-GOT-W29（CVE-2026-43499）" class="headerlink" title="4.2 zzzxxxxxxxxxx/GhostLock-GOT-W29（CVE-2026-43499）"></a>4.2 <code>zzzxxxxxxxxxx/GhostLock-GOT-W29</code>（CVE-2026-43499）</h3><p>目标 HUAWEI MatePad Pro 11，<strong>SM8250 &#x2F; kona、4.19.157-perf+</strong>——与本机<strong>同 SoC、同内核版本</strong>。它在那台设备上真机 root 成功（uid&#x3D;0 + PTY root shell + <code>@gl_su</code> broker），是少数在同平台拿到 root 的公开项目，因此值得重点移植验证。</p>
+<p>它的决定性价值在于<strong>绕过了本项目 CVE-2026-43499 移植失败的死结</strong>。用 0x01 里那「五关」框架来看，K40 这份 exploit 和 GOT-W29 走的是完全不同的路，差别如下：</p>
+<table>
+<thead>
+<tr>
+<th>要闯的关</th>
+<th>K40 exploit（本机失败）</th>
+<th>GOT-W29（可复用）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>① 内核在哪</td>
+<td>靠一个叫 <code>KernelSnitch</code> 的技巧去猜——本机厂商改写了哈希算法，猜不出来</td>
+<td>用 <code>perf_event_open</code> 采样 CPU 指令地址来算（本项目自己已在本机验证成功）</td>
+</tr>
+<tr>
+<td>② 我是谁</td>
+<td>靠同一套哈希链去定位</td>
+<td>用 perf 读寄存器，从调度函数里直接拿到当前进程的栈指针（本机已验证）</td>
+</tr>
+<tr>
+<td>③ 投递伪造数据</td>
+<td>用 <code>pselect</code> 系统调用配合构造特殊内存页</td>
+<td>改用 <code>MCAST_BLOCK_SOURCE</code> 这个 setsockopt，栈上落点实测刚好合适</td>
+</tr>
+<tr>
+<td>④ 读内核内存</td>
+<td>污染 <code>boot_id</code> 这个内核全局量</td>
+<td>重定向 uuid 的 <code>ctl_table.data</code>（不碰 boot_id &#x2F; ashmem）</td>
+</tr>
+<tr>
+<td>⑤ 写内核内存</td>
+<td>利用漏洞留下的悬空指针 + 伪造等待者</td>
+<td>同左（本项目已在本机验证）</td>
+</tr>
+</tbody></table>
+<p><strong>关键点</strong>：K40 的 exploit 在第①关就死了——它整套定位方法都依赖那个被厂商改写的哈希算法，而第②③关又都建立在第①关的结果上，所以后面全部走不到。GOT-W29 则把①②③④四关全换成了本项目已经验证过的成熟方法，只保留了第⑤关（漏洞本身的写原语）。</p>
+<p><strong>那为什么用 GOT-W29 这套方法，在本机还是没拿到 root？</strong> 这个问题排查了很久，中间还走过一次弯路。</p>
+<p>最先卡住的是 KASLR：K40 那份用 <code>KernelSnitch</code>（依赖被厂商改写的哈希算法，本机猜不出来），GOT-W29 改用 <code>perf_event_open</code> 采样指令地址——这条路线本项目已在本机独立验证成功，所以 KASLR 这关是过了的。</p>
+<p>接着怀疑 <code>rt_mutex_adjust_prio_chain()</code> 的调用约定：一度以为本机内核「不消费 fake waiter 的 lock 字段」，写原语路径根本不存在（G.73）。但后来逐指令反汇编对比发现<strong>这个判断是错的</strong>：本机确实消费，只是取锁发生在调用者 <code>rt_mutex_adjust_pi</code>（<code>ldr x21,[x8,#0x38]</code> 从 <code>pi_blocked_on</code> 取 waiter-&gt;lock，再传进 chain）而不是像 GOT-W29 那样在 chain 内部取。三个内核（GOT-W29 &#x2F; lmi &#x2F; 小米 10S）取锁位置各不相同，属于<strong>可适配差异</strong>，不是硬性障碍。</p>
+<p>真正的卡点到最后落在<strong>载体几何</strong>上：fake waiter 在内核栈上的位置算不准。实测本机 <code>__arm64_sys_futex</code> 帧里 <code>rt_waiter</code> 位于栈顶基准 <code>0x198</code> 处，而能找到的用户可控栈缓冲——<code>pselect</code> 的 fd_set 覆盖到 <code>0x210..0x199</code>，<strong>差 1 字节没够到</strong>；<code>sendmsg</code> 的 iovstack 覆盖 <code>W-0x50..W+0x2f</code>，address 若只有一层 wrapper 能覆盖 <code>W+0x30..W+0xb0</code>，但真机上 panic 时 <code>waiter-&gt;lock</code> 读到的是固定值 <code>0x56000000</code>，与我们写入的 fake_lock 无关，说明实际栈帧更深、payload 没落到 <code>lock@0x38</code>。换 IPv6 &#x2F; group_req 等其它 carrier 也都不可行。</p>
+<p>所以结论是：GOT-W29 的方法在本机上<strong>思路成立、KASLR 也能解决、内核也消费 fake waiter</strong>，唯独<strong>找不到一个能把受控数据精确写到 <code>waiter-&gt;lock@0x38</code> 的用户态载体</strong>——这是工程上的几何死结，不是漏洞不存在。最终本文没有走通 43499 这条路，转而用了 33107。</p>
+<h3 id="4-3-koast18-cve-2023-6931-hitv205n（CVE-2023-6931）"><a href="#4-3-koast18-cve-2023-6931-hitv205n（CVE-2023-6931）" class="headerlink" title="4.3 koast18/cve-2023-6931-hitv205n（CVE-2023-6931）"></a>4.3 <code>koast18/cve-2023-6931-hitv205n</code>（CVE-2023-6931）</h3><p>内核同为 <strong>4.19.157-perf</strong>，机型不同，是一个 temporary-root 移植。本机尝试复刻时，发现它的堆布局校准<strong>不可解</strong>：一是 <code>FREELIST_RANDOM</code> 结构性阻止确定性相邻；二是利用链在作者自己的原始目标上都没闭环（HIT 之后仍然 CRASH，从未拿到 root）。所以这不是本机的问题，而是链本身就不完整。唯一可复用的成果是 perf KASLR（IP 采样思路）。</p>
+<h3 id="4-4-Qingizi7-cve-2025-21479-iqooneo8（CVE-2025-21479）"><a href="#4-4-Qingizi7-cve-2025-21479-iqooneo8（CVE-2025-21479）" class="headerlink" title="4.4 Qingizi7/cve-2025-21479_iqooneo8（CVE-2025-21479）"></a>4.4 <code>Qingizi7/cve-2025-21479_iqooneo8</code>（CVE-2025-21479）</h3><p>iQOO Neo8 &#x2F; SM8475、Adreno A730，Android 14 &#x2F; GKI 5.10。同为高通 Adreno GPU，展示了另一条路径：通过 <code>CP_SMMU_TABLE_UPDATE</code> 命令驱动 GPU SMMU，获得任意物理内存读写。虽然 Qualcomm 的 CVE 受影响列表包含 SM8250，但那是<strong>固件级</strong>声明；这个公开 PoC 利用的具体技术路径依赖 <strong>A7xx 微码</strong>里一个把 SDS 误判为 RB 的缺陷。本机是 <strong>Adreno 650（A6xx）</strong>，没有这个缺陷——实测换遍 21 个物理地址候选全部 “can’t find target”，就是这个原因。继续遍历其余候选没有意义。</p>
+<h3 id="4-5-其它（CVE-2026-98260-CVE-2026-89791-CVE-2026-46242-等）"><a href="#4-5-其它（CVE-2026-98260-CVE-2026-89791-CVE-2026-46242-等）" class="headerlink" title="4.5 其它（CVE-2026-98260 &#x2F; CVE-2026-89791 &#x2F; CVE-2026-46242 等）"></a>4.5 其它（CVE-2026-98260 &#x2F; CVE-2026-89791 &#x2F; CVE-2026-46242 等）</h3><p>还有一批 2025–2026 的 PoC 逐个验证后排除：</p>
+<ul>
+<li><strong>CVE-2026-98260</strong>（posix-cpu-timers UAF，woshigenm &#x2F; arkylin 等）：前置条件本机大部分满足（timer_create、memfd、5000 VMA），但漏洞依赖 6.12 引入的 <code>lock_killable</code> 语义，4.19 没有 → 不适用；</li>
+<li><strong>CVE-2026-89791</strong>（perf_mmap_close）：依赖 2025 年的 <code>refcount_set(1)</code> 改动，4.19 用的是 <code>atomic_inc</code> → 不适用；</li>
+<li><strong>CVE-2026-46242</strong>（bad-epoll，kernelCTF 完整 LPE）：bug 在 v6.4 引入，4.19 不受影响；</li>
+<li>Samsung &#x2F; 5.15 &#x2F; 6.x 系的各类移植（Root-My-Pixel、S24、iQOO、Meizu 等）：内核版本都不匹配。</li>
+</ul>
+<p><strong>这一节的最终结论</strong>：逐个验证下来，绝大多数公开 PoC 因内核版本、机型微码或自身链不完整而不适用；真正能用的是 4.8 的 Fracture（最终方案）和 4.2 的 GOT-W29（同平台成功案例，提供了补齐能力缺口的思路）。教训依旧：公开 PoC 只能当<strong>方法论参考</strong>，所有偏移和前置条件必须按本机 vmlinux 重新推导验证。</p>
+<h3 id="4-6-keto0422-CVE-2023-33107-—-同-CVE-的完整-writeup"><a href="#4-6-keto0422-CVE-2023-33107-—-同-CVE-的完整-writeup" class="headerlink" title="4.6 keto0422/CVE-2023-33107 — 同 CVE 的完整 writeup"></a>4.6 <code>keto0422/CVE-2023-33107</code> — 同 CVE 的完整 writeup</h3><p>Galaxy A90 &#x2F; SM8150 &#x2F; Adreno 640，含完整 <code>ex.c</code> 和 writeup。芯片比本机略老，但漏洞机制完全相同。它给出了完整链路：SVM 回绕 → 持久 IOMMU dangling PTE → GPU 物理读写 → fork spray 回收 <code>task_struct</code> → 改 cred。这条 writeup 是理解 33107「为什么能形成持久悬空 PTE」的重要参考——本机 5.4 里的四个补丁全缺分析，思路就来自它。</p>
+<p><strong>但没法直接移植</strong>：它的第二段攻击链依赖 Samsung 专有的安全模块——绕 DEFEX、写 <code>libbase.so::LogLine</code> 做 shellcode、过 RKP bitmap 校验，最后靠 PID 1 提权。本机是 MIUI、没有 RKP&#x2F;DEFEX 这套东西，这些步骤全部失效。所以它只能当<strong>漏洞机理的参考</strong>，不能当现成的 root 方案。</p>
+<h3 id="4-7-TaTrap-Pixel4XL-GPU-TempRoot（CVE-2023-33107）"><a href="#4-7-TaTrap-Pixel4XL-GPU-TempRoot（CVE-2023-33107）" class="headerlink" title="4.7 TaTrap/Pixel4XL_GPU_TempRoot（CVE-2023-33107）"></a>4.7 <code>TaTrap/Pixel4XL_GPU_TempRoot</code>（CVE-2023-33107）</h3><p>Pixel 4 XL（<code>coral</code>），内核 4.14（比本机老）。它在 <strong>locked bootloader</strong> 的设备上实现了临时 root——不使用 OEM unlock、不碰 fastboot、不改分区。这说明了 CVE-2023-33107 这类漏洞的一个关键价值：<strong>在锁定设备上也能拿 root</strong>，正是本次目标场景。</p>
+<p>但它同样是<strong>设备特定的</strong>：内核偏移和物理地址完全针对 <code>TP1A.221005.002.B2</code> 这一个 build，脚本启动前会校验 build fingerprint、内核版本、bootloader 状态，任何一项不符就拒绝运行。所以它对本文的价值只是证明「这条路可行」，而不是能拿来直接用的 exploit。</p>
+<h3 id="4-8-miyoubi-Fracture（CVE-2023-33107）—-最终蓝本"><a href="#4-8-miyoubi-Fracture（CVE-2023-33107）—-最终蓝本" class="headerlink" title="4.8 miyoubi/Fracture（CVE-2023-33107）— 最终蓝本"></a>4.8 <code>miyoubi/Fracture</code>（CVE-2023-33107）— 最终蓝本</h3><p>目标 Sony Xperia 1 II &#x2F; 5 II，内核 <strong><code>4.19.157-perf+</code></strong>，与本机<strong>完全相同的内核版本</strong>，同样是 KGSL 利用。这是所有公开项目里参考价值最高的一个，最终成为本次利用的直接蓝本：</p>
+<ul>
+<li>它给出了完整的 cred 改写方案（通过悬空页 spray 找到 <code>task_struct</code>）；</li>
+<li>它给出了伪造 <code>thread.cpu_context</code> 关 SELinux 的方案（<code>bl cpu_switch_to</code> 返回地址定位 KASLR、ROP gadget 写 <code>selinux_state.enforcing</code>）；</li>
+<li>本机的结构偏移（<code>comm@0x7f0</code>、<code>pid@0x638</code>、<code>cred@0x7e8</code>）和 gadget 偏移都是按本机 vmlinux 重新推导的，没有照抄它的数值。</li>
+</ul>
+<p>可以说，后面 0x06~0x08 的整个利用链，都是在它的框架上按本机情况修正而来。它也是「借思路、不借偏移」这一策略最成功的例子。</p>
+<h2 id="0x05-最终选择：CVE-2023-33107"><a href="#0x05-最终选择：CVE-2023-33107" class="headerlink" title="0x05 最终选择：CVE-2023-33107"></a>0x05 最终选择：CVE-2023-33107</h2><p>绕完这一大圈，答案反而清晰了。这一节把前面两轮补充排查（高通专属 CVE、可达面实测）和最终的选择放在一起讲。</p>
+<h3 id="5-1-高通专属-CVE：信息严重不足"><a href="#5-1-高通专属-CVE：信息严重不足" class="headerlink" title="5.1 高通专属 CVE：信息严重不足"></a>5.1 高通专属 CVE：信息严重不足</h3><p>通用面扫完后，才发现漏了一大块：高通 SoC 自己的 CVE。用 SM8250（本机 SoC）的 252 个专属 CVE 和之前的 239 个做差集，<strong>重叠为 0</strong>——等于一个都没看过。</p>
+<p>可惜这条路很快撞墙。Qualcomm 公告只给编号级描述，比如 CVE-2023-33022 只说「HLOS 调用 ioctl 时整型溢出」，既没有组件名、函数，也没有补丁 diff，根本不知道该去 audio、video、camera 还是 GPU 里找。工作区源码又缺 audio&#x2F;gps，只能对有源码的 npu、cvp、vidc 等做模式扫描，效率很低。</p>
+<p>期间重点看了几个：CVE-2023-21255（binder UAF）、CVE-2024-26923、CVE-2024-36971，以及 CVE-2023-33106（KGSL AUX command OOB，在野 0-day）。其中 33106 最接近——设备节点可达，但实测发现这个内核走的是 legacy ringbuffer，<code>GPU_AUX_COMMAND</code> 这个 ioctl 号（0x57）直接返回 <code>ENOTTY</code>，路径根本不存在。</p>
+<h3 id="5-2-可达面实测：推翻了几个想当然"><a href="#5-2-可达面实测：推翻了几个想当然" class="headerlink" title="5.2 可达面实测：推翻了几个想当然"></a>5.2 可达面实测：推翻了几个想当然</h3><p>之前判断节点能不能用，一直是看 <code>ls -l</code> 的 mode 位。后来意识到 SELinux 才是最终闸门，于是改成<strong>直接用代码打开测试</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>mode</th>
+<th>实测</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/dev/kgsl-3d0</code></td>
+<td>0666</td>
+<td>读写皆可</td>
+<td><strong>完全可达</strong></td>
+</tr>
+<tr>
+<td><code>/dev/dri/card0</code></td>
+<td>0666</td>
+<td><code>EACCES</code></td>
+<td>SELinux 拒绝（推翻旧判断）</td>
+</tr>
+<tr>
+<td><code>/dev/ion</code></td>
+<td>0660</td>
+<td>只能只读打开</td>
+<td>ioctl 需 RDWR，封死</td>
+</tr>
+<tr>
+<td><code>/dev/adsprpc-smd</code></td>
+<td>0660</td>
+<td>只能只读打开</td>
+<td>同样封死</td>
+</tr>
+<tr>
+<td><code>/dev/video*</code> <code>/dev/cvp</code></td>
+<td>0660</td>
+<td><code>EACCES</code></td>
+<td>不可达</td>
+</tr>
+</tbody></table>
+<p>顺带把 ftrace 也测了：<code>trace</code> 文件可写，但 <code>kprobe_events</code>、<code>uprobe_events</code> 全部 <code>EACCES</code>，没法注册 probe。</p>
+<p>最终 shell 能完全控制的内核入口只剩三个：<strong>kgsl、binder、npu</strong>。binder 已审计完，npu 的相关漏洞（CVE-2023-33114）反汇编确认厂商已修。用户态那侧也试过 MIUI 的 <code>miui.shell</code> 服务，想找 confused deputy，结果同样封闭。</p>
+<h3 id="5-3-唯一的答案"><a href="#5-3-唯一的答案" class="headerlink" title="5.3 唯一的答案"></a>5.3 唯一的答案</h3><p>答案反而清晰了：唯一既<strong>shell 可达</strong>、又<strong>未修</strong>、还能提供<strong>读写原语</strong>的，只有 GPU 驱动 KGSL 上的 <strong>CVE-2023-33107</strong>。</p>
+<p>它是一个 GPU 内存映射上的 use-after-free：通过构造一个带回绕长度的 <code>MAP_USER_MEM</code>，配合并发的 <code>mmap</code> 竞争，可以在内核的 GPU 页表里留下<strong>指向已释放物理页的悬空 PTE</strong>。</p>
+<p>用大白话说：我们能通过 GPU 命令读写一批「内核已经还回去、但页表还指着」的物理内存。这些内存随后会被内核的其他分配复用——比如进程的 <code>task_struct</code>、凭据结构 <code>cred</code>。这就给了我们从 GPU 侧读写内核内存的能力。</p>
+<p>值得一提的是，早期对同一个 CVE 的复现（工作区的 G.36 系列实验）曾得出「不可利用」的结论。后来发现是两个错误叠加：一是扫描起始地址算错，正好落在被清零的区域，永远读到 0；二是没有真正触发到制造零 PTE 的路径。修正这两点之后，结论被推翻。这也算是个教训——<strong>否定一个漏洞要比肯定它更谨慎</strong>。</p>
+<h3 id="5-4-修复补丁的反向印证"><a href="#5-4-修复补丁的反向印证" class="headerlink" title="5.4 修复补丁的反向印证"></a>5.4 修复补丁的反向印证</h3><p>对照 CAF 分支的后续安全补丁，发现设备上四个相关修复<strong>全部缺失</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>补丁</th>
+<th>缺失后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>iommu_addr_in_svm_ranges</code> 回绕检查</td>
+<td>超界的 region 被误判为合法</td>
+</tr>
+<tr>
+<td><code>arm_lpae_map_sg</code> 检查 <code>init_pte</code> 返回值</td>
+<td>制造出关键的「零 PTE」</td>
+</tr>
+<tr>
+<td><code>kgsl_mmu_unmap</code> 检查返回值</td>
+<td>unmap 失败后仍释放物理页，悬空 PTE 成立</td>
+</tr>
+<tr>
+<td>dma&#x2F;anon 不释放 MAPPED 页</td>
+<td>同上，覆盖另一条路径</td>
+</tr>
+</tbody></table>
+<p>反汇编设备上的 <code>kgsl_mmu_unmap</code>，确认它调用底层 unmap 后<strong>没有检查返回值</strong>就继续清标志、释放页。四个补丁全缺，恰好拼成了完整的利用前提。</p>
+<h2 id="0x06-从悬空页到内核读"><a href="#0x06-从悬空页到内核读" class="headerlink" title="0x06 从悬空页到内核读"></a>0x06 从悬空页到内核读</h2><h3 id="6-1-赢得竞争"><a href="#6-1-赢得竞争" class="headerlink" title="6.1 赢得竞争"></a>6.1 赢得竞争</h3><p>利用的核心是一个竞争窗口：一个线程发 <code>MAP_USER_MEM</code>（长度是一个精心构造的回绕值），同时主线程疯狂尝试在内核准备释放的 VA 附近 <code>mmap</code>。</p>
+<p>胜利的判据是 <code>mmap</code> 返回 <code>ENODEV</code>。但这里踩了一个大坑：<strong>赢了竞争不等于悬空窗口形成</strong>。前一半（BOGUS 条目插入）成功、后一半（<code>init_pte</code> 失败留下零 PTE）没命中时，扫描到的 stale 页只有个位数。所以加了二次校验——只有 <code>stale &gt;= 50</code> 才继续。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">round 3 (delay=90us) -&gt; stale=145 first=8512 last=17728   # 窗口成立</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-让-task-struct-落到悬空页上"><a href="#6-2-让-task-struct-落到悬空页上" class="headerlink" title="6.2 让 task_struct 落到悬空页上"></a>6.2 让 task_struct 落到悬空页上</h3><p>有了悬空页，还要让有价值的内核对象分配到这些页上。做法是大规模的进程 spray：</p>
+<ol>
+<li>先制造约 2.2GB 的内存压力并把压力<strong>保持住</strong>；</li>
+<li>fork 4096 个子进程，给它们命名为 <code>A%07d</code>（便于识别）；</li>
+<li>释放压力，扫描悬空窗口找 <code>task_struct</code>。</li>
+</ol>
+<p>压力必须在 fork 期间保持——这是设备上特有的行为。如果像其他机型那样提前释放，slab 分配器会去拿全新的页，根本不会碰悬空窗口。这一点反复踩了好几次才确认。</p>
+<h3 id="6-3-结构偏移不能照抄"><a href="#6-3-结构偏移不能照抄" class="headerlink" title="6.3 结构偏移不能照抄"></a>6.3 结构偏移不能照抄</h3><p>网上流传的偏移来自 Xperia 机型，但本机的 <code>task_struct</code> 布局整体偏移了 8 字节：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>Xperia</th>
+<th>本机实测</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>comm</code></td>
+<td><code>0x7e8</code></td>
+<td><strong><code>0x7f0</code></strong></td>
+</tr>
+<tr>
+<td><code>pid</code> &#x2F; <code>tgid</code></td>
+<td><code>0x630</code></td>
+<td><strong><code>0x638</code></strong></td>
+</tr>
+<tr>
+<td><code>real_cred</code> &#x2F; <code>cred</code></td>
+<td><code>0x7d8</code></td>
+<td><strong><code>0x7e0</code></strong></td>
+</tr>
+</tbody></table>
+<p><code>comm</code> 的偏移是通过设备 vmlinux 里的 <code>init_task</code>（其 <code>comm</code> 是 <code>&quot;swapper/0&quot;</code>）实测出来的，不是照搬。修正之后，一次就精确定位到了 358 个子进程的 <code>task_struct</code>。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pg=8184 k=0 A0009848 pid=9848 tgid=9848 agree=1</span><br><span class="line">post-spray: changed=7105 names=365 task_like=365</span><br></pre></td></tr></table></figure>
+
+<h2 id="0x07-改-cred-拿到-uid-0"><a href="#0x07-改-cred-拿到-uid-0" class="headerlink" title="0x07 改 cred 拿到 uid&#x3D;0"></a>0x07 改 cred 拿到 uid&#x3D;0</h2><p><code>task_struct</code> 里能读到 <code>cred</code> 指针，但那个指针指向的物理页<strong>不在悬空窗口内</strong>，直接解引用读到的是 0。</p>
+<p>这里用了一个技巧：<strong>cred alias 扫描</strong>。既然 cred 是从 slab 里分配的，而悬空页恰好也是被 slab 复用的，那么同样的 cred 结构很可能就在悬空页的某个副本里。利用 <code>cred &amp; 0xfff</code> 得到页内偏移，再扫描所有悬空页的同一偏移，用特征匹配找 cred：</p>
+<ul>
+<li><code>usage</code> 是一个小整数；</li>
+<li>接着 8 个 id（uid&#x2F;gid&#x2F;euid&#x2F;…）连续等于 2000（shell 用户的 uid）；</li>
+<li><code>securebits</code> 等字段符合预期。</li>
+</ul>
+<p>找到之后，用 GPU 命令 <code>CP_MEM_WRITE</code> 把 8 个 id 全部写成 0，同时把 capability 位图拉满：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[*] GPU write uid..fsgid := 0 at 0x702d91300</span><br><span class="line">[*] readback ids: 0 0 0 0 | 0 0 0 0</span><br><span class="line">[CHILD 27714] uid=0 euid=0 gid=0 -&gt; ROOT</span><br></pre></td></tr></table></figure>
+
+<p>到这里，uid&#x3D;0 已经达成。但事情没完——<code>open(&quot;/data/misc/wifi&quot;)</code> 仍然返回 <code>EACCES</code>。因为 <strong>SELinux 域还是 <code>shell</code></strong>，UID 变成 root 并不会自动改变 MAC 策略。</p>
+<h2 id="0x08-绕过-SELinux"><a href="#0x08-绕过-SELinux" class="headerlink" title="0x08 绕过 SELinux"></a>0x08 绕过 SELinux</h2><p>本机没有启用 UAO，所以经典的「改 <code>addr_limit</code> 为 <code>KERNEL_DS</code>」路线走不通（uaccess 走 LDTR&#x2F;STTR，访问内核地址直接 fault）。</p>
+<p>最终用的是伪造 <code>thread.cpu_context</code> 的控制流劫持。<strong>先说清楚为什么伪造一段 CPU 上下文就能改写 SELinux。</strong></p>
+<p>Linux 调度一个线程时，会把当前所有寄存器的值<strong>保存到这个线程 <code>task_struct</code> 里一个叫 <code>cpu_context</code> 的结构</strong>；等下次轮到它运行时，再从这个结构里<strong>把寄存器原样恢复回去</strong>，线程就从中断的地方继续跑。对 ARM64 来说，被保存的正是 x19~x28 这些 callee-saved 寄存器、栈指针 sp，以及程序计数器 pc。</p>
+<p>关键点在于：<strong>这个「保存&#x2F;恢复」完全信任结构里的内容</strong>。内核不会去校验「这个 pc 是不是本来该返回的地址」「这个 x19 是不是原来的值」——它把结构当成可信的现场快照。而我们既然已经能通过 GPU 悬空页读写任意内核内存，也就能直接改写某个线程的这份快照。</p>
+<p><strong>那这个被选中的进程需要满足什么条件？</strong> 其实很普通——就是我们 fork 出来的一大堆 sprayed child 中的某一个，shell 权限、装了 SIGUSR1 handler、然后停在 <code>pause()</code> 上睡觉。选它的唯一硬性要求是<strong>处于换出态</strong>（不在 CPU 上运行）：只有这时它的 <code>cpu_context</code> 才是内核保存好的、稳定的快照，我们改了才有效；判据是 <code>pc</code> 等于 <code>_text + 0x8248</code>（<code>bl cpu_switch_to</code> 的返回地址，顺便还能反推出 KASLR 基址）。用完由父进程 <code>kill(pid, SIGUSR1)</code> 把它唤醒，调度器就会恢复我们伪造的现场。</p>
+<p><strong>为什么这个普通 shell 进程能改 SELinux？</strong> 严格说，<strong>不是这个进程有权限</strong>——它全程没有调用任何内核接口，也没提权。真正的写入发生在<strong>内核的调度器上下文里</strong>：当调度器恢复这个线程的现场、CPU 跳到伪造的 pc 时，CPU 已经在内核态（EL1）执行内核代码了。那条 <code>str w20, [x19]</code> 就是一条普通的内核指令，直接写内核地址空间，根本不经过 SELinux 的权限检查（SELinux 管的是系统调用和对象访问，不是内核态的一次内存写）。换句话说，我们借用了一次内核自己的执行机会——进程只是「触发器」，动手的是内核本身。</p>
+<p>于是思路就变成了：把一个<strong>处于睡眠状态</strong>（换出态）的线程的 <code>cpu_context</code> 改成我们编造的值——让它的 <code>pc</code> 指向一条我们挑好的内核指令（gadget），让 <code>x19</code>&#x2F;<code>x20</code> 填好参数。等这个线程被唤醒、调度器恢复它的现场时，CPU 就会<strong>从这个伪造的 pc 开始执行</strong>，而所有寄存器都是我们安排好的值。这就相当于完成了一次受控的内核函数调用。</p>
+<p>具体到关 SELinux，我们挑的 gadget 是一条现成的内核指令：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">str w20, [x19, #0x1c]    ; 把 w20 的值写到 x19+0x1c 这个地址</span><br></pre></td></tr></table></figure>
+
+<p>只要让 <code>x19</code> 指向 <code>selinux_state - 0x1c</code>、<code>x20 = 0x01000000</code>（即 permissive 对应的值），这条指令执行时就会把 <code>0x01000000</code> 写进 <code>selinux_state.enforcing</code>——SELinux 从 enforcing 切到 permissive。gadget 后面跟着的 <code>ldp ...; ret</code> 会恢复栈上保存的寄存器、正常返回，所以调度器察觉不到异常，内核继续运行。</p>
+<p>整个过程可以概括为四步：</p>
+<ol>
+<li>找一个处于换出态的目标进程（<code>cpu_context.pc</code> 应等于 <code>_text + 0x8248</code>，这是 <code>bl cpu_switch_to</code> 的返回地址，可用来定位 KASLR 基址）；</li>
+<li>往它的 <code>fpsimd</code> 区域写一条 ROP 链（供 gadget 返回时接着用）；</li>
+<li>改写 <code>cpu_context</code>：让 <code>x19</code> 指向 <code>selinux_state - 0x1c</code>，<code>x20 = 0x01000000</code>，<code>pc</code> 指向上面那条 <code>str w20, [x19, #0x1c]</code> gadget；</li>
+<li>唤醒目标进程，下次它被调度回来时，这段伪造的上下文被当成真实的恢复现场，CPU 从 gadget 开始执行，把 <code>enforcing</code> 写成 0，然后正常返回。</li>
+</ol>
+<p>关键偏移同样是在设备 vmlinux 上重新搜出来的，不能直接抄其他机型的：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">selinux_state off = 0x3B39000</span><br><span class="line">store gadget     = 0x3F1D54   # str w20, [x19, #0x1c]</span><br><span class="line">cpu_context      = task+0xd60</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">enforce=&#x27;0&#x27; -&gt; *** PERMISSIVE ***</span><br></pre></td></tr></table></figure>
+
+<p>至此，uid&#x3D;0 + SELinux permissive，<code>open(&quot;/data/misc/wifi&quot;)</code> 成功。</p>
+<h2 id="0x09-从一次性-root-到可反复使用的-su"><a href="#0x09-从一次性-root-到可反复使用的-su" class="headerlink" title="0x09 从一次性 root 到可反复使用的 su"></a>0x09 从一次性 root 到可反复使用的 su</h2><p>上面的 exploit 每次只能让「某一个 sprayed child」变成 root，父进程退出后这些 child 只是 <code>pause()</code>。为了能像正常 root 一样反复使用，改造成了 Magisk 式的 <strong>C&#x2F;S 架构</strong>：</p>
+<ul>
+<li>拿到 root 的 child 常驻为 su server，监听 abstract Unix socket（无需文件节点和 SELinux label）；</li>
+<li>必须清掉父进程给它安装的 <code>PR_SET_PDEATHSIG</code>，否则 exploit 一退出 server 就被 SIGKILL；</li>
+<li>客户端连接后发送命令，server fork 一个 shell，把 socket 接到 stdio 并执行；</li>
+<li>同一二进制支持 <code>su -c &quot;cmd&quot;</code> 和直接 <code>su</code> 两种调用方式。</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ /data/local/tmp/kgsl33107_pressure su <span class="attr">-c</span> <span class="string">&quot;id&quot;</span></span><br><span class="line">uid=0(root) gid=0(root) <span class="built_in">groups</span>=0(root),... context=u:r:shell:s0</span><br></pre></td></tr></table></figure>
+
+<h3 id="交互-shell-的几个坑"><a href="#交互-shell-的几个坑" class="headerlink" title="交互 shell 的几个坑"></a>交互 shell 的几个坑</h3><p>让 <code>su</code> 进入原生交互式 shell 比想象中麻烦：</p>
+<ul>
+<li>socket 不是 tty，<code>sh -i</code> 会输出 <code>can&#39;t find tty fd</code> 警告，而且<strong>提示符 PS1 和警告都走 stderr</strong>；</li>
+<li>试过用真正的 PTY（<code>posix_openpt</code> + <code>TIOCSCTTY</code>），但这台设备的 devpts 以 <code>ptmxmode=000</code> 挂载，root 下 remount 成 666 再打开 slave 依然 <code>EIO</code>，bionic 的 <code>posix_openpt()</code> 更直接阻塞，只能放弃；</li>
+<li>最终方案：<code>exec sh -i</code>，把 stderr 接入 pipe 做<strong>行过滤</strong>——缓存每行前 3 字节，以 <code>sh:</code> 开头的整行丢弃（两条警告），其余（原生 PS1、命令错误）逐字节透传。</li>
+</ul>
+<p>这样保留了完整的原生 shell 能力（<code>cd</code>、变量、历史都正常），输出也干净：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">lmipro:/data/local/tmp # cd /data/local/tmp</span><br><span class="line">lmipro:/data/local/tmp # FOO=world</span><br><span class="line">lmipro:/data/local/tmp # echo $PWD $FOO</span><br><span class="line">/data/local/tmp world</span><br></pre></td></tr></table></figure>
+
+<h3 id="把-su-放进-PATH"><a href="#把-su-放进-PATH" class="headerlink" title="把 su 放进 PATH"></a>把 su 放进 PATH</h3><p><code>$PATH</code> 里的目录全部位于只读分区，实测 root 下逐个 <code>touch</code> 都是 <code>Read-only file system</code>。变通办法是用 bind mount 把 <code>/data</code> 的一个目录挂到 <code>/system/xbin</code> 上：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$ su <span class="attr">-c</span> <span class="string">&quot;mkdir -p /data/local/tmp/bin&quot;</span></span><br><span class="line">$ su <span class="attr">-c</span> <span class="string">&quot;mount --bind /data/local/tmp/bin /system/xbin&quot;</span></span><br><span class="line">$ su <span class="attr">-c</span> <span class="string">&quot;ln -s /data/local/tmp/kgsl33107_pressure /system/xbin/su&quot;</span></span><br><span class="line">$ su <span class="attr">-c</span> <span class="string">&quot;id -u&quot;</span></span><br><span class="line">0</span><br></pre></td></tr></table></figure>
+
+<p>bind mount 不修改底层只读文件系统，所以 dm-verity 不拦。</p>
+<h2 id="0x0A-边界：为什么这仍然不是「永久-root」"><a href="#0x0A-边界：为什么这仍然不是「永久-root」" class="headerlink" title="0x0A 边界：为什么这仍然不是「永久 root」"></a>0x0A 边界：为什么这仍然不是「永久 root」</h2><p>折腾了这么久，还是要说清楚它的边界：</p>
+<ol>
+<li><strong>重启即失效</strong>。server 是内存进程，重启后 SELinux 回到 <code>Enforcing</code>，bind mount 消失，exploit 要重跑。</li>
+<li><strong>不能写 <code>/system</code></strong>。<code>mount -o remount,rw /</code> 会被内核拒绝（<code>&#39;...&#39; is read-only</code>），因为底层是 dm-verity 只读设备。所以没法把 <code>su</code> 真正装进系统。</li>
+<li><strong>setuid 标记位没用</strong>。<code>/data</code> 挂载带 <code>nosuid</code>，实测 <code>chmod 4755</code> 后执行，euid 仍然是 2000。而且 setuid 也不会改变 SELinux 域。</li>
+<li><strong>现代 Android 的 su 本来就不是 setuid</strong>，而是 daemon + 客户端架构（Magisk 亦然），但 daemon 要开机自启就得改 boot 或 sepolicy——Bootloader 锁着，做不了。</li>
+</ol>
+<p>所以结论是：<strong>拿到了会话内可反复使用的 root shell，但没有拿到跨重启的持久化 root</strong>。想要后者，最终还是得回到解锁 Bootloader 刷 Magisk 那条老路上。</p>
+<h2 id="0x0B-总结"><a href="#0x0B-总结" class="headerlink" title="0x0B 总结"></a>0x0B 总结</h2><p>这次折腾的收获不只是拿到了 root：</p>
+<ul>
+<li><strong>思路上的闭环</strong>：从四年前 CVE 补丁的缺失，反推出利用链的前提，再用实机验证每个环节——补丁层面和运行时观测互相印证，比单纯黑盒试错可靠得多；</li>
+<li><strong>工程细节的价值</strong>：结构偏移差 8 字节、压力必须在 fork 期间保持、<code>stale&gt;=50</code> 才算窗口成立、stderr 过滤要缓存 3 字节……每一个都是卡住很久的坑；</li>
+<li><strong>AI 的角色</strong>：它确实大幅降低了逆向和调试的门槛，但关键判断仍然要靠实机数据。比如「race 赢了但窗口不成立」这种问题，AI 给的通用方案就不灵，只能靠反复观察实测输出来定位。</li>
+</ul>
+<p>临时 root 是个很有意思的中间态：它足够强大，能让你在系统里做任何事；又足够脆弱，一次重启就烟消云散。某种程度上，这反而是一种更「干净」的 root——不留痕迹，也不破坏设备的完整性校验。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>drunkdream
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://www.drunkdream.com/2026/12/15/root-redmi-k30pro/" title="记录一次艰难的root红米k30pro过程">https://www.drunkdream.com/2026/12/15/root-redmi-k30pro/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/kernel/" rel="tag"># kernel</a>
+              <a href="/tags/android/" rel="tag"># android</a>
+              <a href="/tags/root/" rel="tag"># root</a>
+              <a href="/tags/cve/" rel="tag"># cve</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/12/19/detect-chrome-bot/" rel="prev" title="Chrome中机器人检测原理分析">
+                  <i class="fa fa-angle-left"></i> Chrome中机器人检测原理分析
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments gitalk-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2017 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">drunkdream</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.css" integrity="sha256-AJnUHL7dBv6PGaeyPQJcgQPDjt/Hn/PvYZde1iqfp8U=" crossorigin="anonymous">
+
+<script class="next-config" data-name="gitalk" type="application/json">{"enable":true,"github_id":"drunkdream","repo":"drunkdream.github.io","client_id":"b6aad8c93b6aadccfcc8","client_secret":"88b3043a118f3e6db76f75bdb9257228db104949","admin_user":"drunkdream","distraction_free_mode":true,"proxy":"/github/login/oauth/access_token","language":"zh-CN","body":null,"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/gitalk/1.8.0/gitalk.min.js","integrity":"sha256-MVK9MGD/XJaGyIghSVrONSnoXoGh3IFxLw0zfvzpxR4="},"path_md5":"e2bee9d9764ecac767500d75d04d7de7","path":"/2026/12/15/root-redmi-k30pro/"}</script>
+<script src="/js/third-party/comments/gitalk.js" defer></script>
+
+</body>
+</html>
